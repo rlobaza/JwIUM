@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.091" tests="19" errors="0" skipped="0" failures="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.17" tests="22" errors="0" skipped="0" failures="0">
   <properties>
     <property name="java.specification.version" value="25"/>
     <property name="sun.cpu.isalist" value="amd64"/>
@@ -15,7 +15,7 @@
     <property name="user.country" value="PL"/>
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="sun.boot.library.path" value="C:\Program Files\Java\jdk-25.0.4.1\bin"/>
-    <property name="sun.java.command" value="C:\Users\Rafal\AppData\Local\Temp\surefire4270052006964820985\surefirebooter-20261123204337915_3.jar C:\Users\Rafal\AppData\Local\Temp\surefire4270052006964820985 2026-11-23T20-43-37_782-jvmRun1 surefire-20261123204337915_1tmp surefire_0-20261123204337915_2tmp"/>
+    <property name="sun.java.command" value="C:\Users\Rafal\AppData\Local\Temp\surefire463257383325320238\surefirebooter-20261202200905456_3.jar C:\Users\Rafal\AppData\Local\Temp\surefire463257383325320238 2026-12-02T20-09-05_297-jvmRun1 surefire-20261202200905456_1tmp surefire_0-20261202200905456_2tmp"/>
     <property name="jdk.debug" value="release"/>
     <property name="surefire.test.class.path" value="C:\Users\Rafal\Documents\NetBeansProjects\JwIUM\lab4\messageboard\target\test-classes;C:\Users\Rafal\Documents\NetBeansProjects\JwIUM\lab4\messageboard\target\classes;C:\Users\Rafal\.m2\repository\com\formdev\flatlaf\3.5.1\flatlaf-3.5.1.jar;C:\Users\Rafal\.m2\repository\com\formdev\flatlaf-intellij-themes\3.5.1\flatlaf-intellij-themes-3.5.1.jar;C:\Users\Rafal\.m2\repository\org\projectlombok\lombok\1.18.48\lombok-1.18.48.jar;C:\Users\Rafal\.m2\repository\org\junit\jupiter\junit-jupiter-api\5.10.3\junit-jupiter-api-5.10.3.jar;C:\Users\Rafal\.m2\repository\org\junit\platform\junit-platform-commons\1.10.3\junit-platform-commons-1.10.3.jar;C:\Users\Rafal\.m2\repository\org\apiguardian\apiguardian-api\1.1.2\apiguardian-api-1.1.2.jar;C:\Users\Rafal\.m2\repository\org\junit\jupiter\junit-jupiter-params\5.10.3\junit-jupiter-params-5.10.3.jar;C:\Users\Rafal\.m2\repository\org\junit\jupiter\junit-jupiter-engine\5.10.3\junit-jupiter-engine-5.10.3.jar;C:\Users\Rafal\.m2\repository\org\junit\platform\junit-platform-engine\1.10.3\junit-platform-engine-1.10.3.jar;C:\Users\Rafal\.m2\repository\org\opentest4j\opentest4j\1.3.0\opentest4j-1.3.0.jar;"/>
     <property name="sun.cpu.endian" value="little"/>
@@ -30,7 +30,7 @@
     <property name="line.separator" value="&#10;"/>
     <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
-    <property name="surefire.real.class.path" value="C:\Users\Rafal\AppData\Local\Temp\surefire4270052006964820985\surefirebooter-20261123204337915_3.jar"/>
+    <property name="surefire.real.class.path" value="C:\Users\Rafal\AppData\Local\Temp\surefire463257383325320238\surefirebooter-20261202200905456_3.jar"/>
     <property name="user.script" value=""/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
     <property name="java.runtime.version" value="25.0.4.1+1-LTS-5"/>
@@ -60,23 +60,26 @@
     <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
     <property name="java.class.version" value="69.0"/>
   </properties>
-  <testcase name="addMessage_hiddenMessageObject_addsToMessagesButNotVisibleListModel" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.031"/>
-  <testcase name="addDescriptionFromArgs_nullList_throwsNullPointerException" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.002"/>
-  <testcase name="addMessage_validMessageObject_addsToMessagesAndListModel" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.001"/>
-  <testcase name="addMessage_nullContent_addsMessageWithNullContentWithoutThrowing" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.001"/>
-  <testcase name="addMessage_emptyContent_addsMessageWithEmptyString" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.001"/>
-  <testcase name="filterMessagesByAuthor_emptyBlankOrNullQueryOnEmptyAndPopulatedList_handlesBoundaryCases" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.001"/>
-  <testcase name="removeMessage_existingMessage_removesItAndReturnsTrue" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.001"/>
-  <testcase name="stopFilteringMessages_onEmptyList_doesNotThrowAndKeepsEmptyModel" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.001"/>
-  <testcase name="addMessage_emptyContentAndAuthor_addsBoundaryEmptyStrings" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.0"/>
-  <testcase name="stopFilteringMessages_afterFiltering_restoresAllMessagesToVisible" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.001"/>
-  <testcase name="removeMessage_nonExistentOrNullMessage_returnsFalseWithoutChangingList" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.001"/>
-  <testcase name="addDescriptionFromArgs_singleArgument_setsDescriptionAndReturnsTrue" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.001"/>
-  <testcase name="addMessage_contentAndAuthor_createsMessageWithGivenValues" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.0"/>
-  <testcase name="filterMessagesByAuthor_caseSensitiveSubstring_showsOnlyMatchingMessages" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.002"/>
-  <testcase name="addMessage_nullContentAndNullAuthor_addsMessageWithNullsWithoutThrowing" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.001"/>
-  <testcase name="addDescriptionFromArgs_multipleArguments_usesFirstElementAsBoundary" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.002"/>
-  <testcase name="addMessage_contentOnly_createsMessageWithDefaultAuthor" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.0"/>
-  <testcase name="addDescriptionFromArgs_emptyList_returnsFalseAndKeepsDefaultDescription" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.0"/>
-  <testcase name="addMessage_nullMessageObject_addsNullToMessagesAndThrowsInListModelRefresh" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.001"/>
+  <testcase name="addMessage_contentAndAuthor_createsMessageWithExpectedValues(String, String, String, String, int, String)[1]" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.047"/>
+  <testcase name="addMessage_contentAndAuthor_createsMessageWithExpectedValues(String, String, String, String, int, String)[2]" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.002"/>
+  <testcase name="addMessage_contentAndAuthor_createsMessageWithExpectedValues(String, String, String, String, int, String)[3]" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.001"/>
+  <testcase name="addMessage_contentOnly_createsMessageWithExpectedContentAndDefaultAuthor(String, String, int, String)[1]" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.004"/>
+  <testcase name="addMessage_contentOnly_createsMessageWithExpectedContentAndDefaultAuthor(String, String, int, String)[2]" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.001"/>
+  <testcase name="addMessage_contentOnly_createsMessageWithExpectedContentAndDefaultAuthor(String, String, int, String)[3]" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.001"/>
+  <testcase name="stopFilteringMessages_filteredAndEmptyStates_restoresVisibilityAsExpected(boolean, int)[1]" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.005"/>
+  <testcase name="stopFilteringMessages_filteredAndEmptyStates_restoresVisibilityAsExpected(boolean, int)[2]" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.001"/>
+  <testcase name="addDescriptionFromArgs_nullList_throwsNullPointerException(ArrayList)[1]" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.002"/>
+  <testcase name="filterMessagesByAuthor_nullEmptyOrBlankOnEmptyAndPopulatedList_handlesBoundaryCases(String)[1]" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.002"/>
+  <testcase name="filterMessagesByAuthor_nullEmptyOrBlankOnEmptyAndPopulatedList_handlesBoundaryCases(String)[2]" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.001"/>
+  <testcase name="filterMessagesByAuthor_nullEmptyOrBlankOnEmptyAndPopulatedList_handlesBoundaryCases(String)[3]" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.001"/>
+  <testcase name="removeMessage_existingAndNonExistentOrNull_updatesCollectionsAsExpected(boolean, boolean, boolean, int, boolean, String)[1]" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.005"/>
+  <testcase name="removeMessage_existingAndNonExistentOrNull_updatesCollectionsAsExpected(boolean, boolean, boolean, int, boolean, String)[2]" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.001"/>
+  <testcase name="removeMessage_existingAndNonExistentOrNull_updatesCollectionsAsExpected(boolean, boolean, boolean, int, boolean, String)[3]" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.0"/>
+  <testcase name="addDescriptionFromArgs_validAndBoundaryLists_setsExpectedDescriptionAndResult(ArrayList, boolean, String, String)[1]" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.004"/>
+  <testcase name="addDescriptionFromArgs_validAndBoundaryLists_setsExpectedDescriptionAndResult(ArrayList, boolean, String, String)[2]" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.001"/>
+  <testcase name="addDescriptionFromArgs_validAndBoundaryLists_setsExpectedDescriptionAndResult(ArrayList, boolean, String, String)[3]" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.001"/>
+  <testcase name="addMessage_validAndHiddenMessageObjects_updatesMessagesAndListModel(Message, int, int, boolean, String)[1]" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.004"/>
+  <testcase name="addMessage_validAndHiddenMessageObjects_updatesMessagesAndListModel(Message, int, int, boolean, String)[2]" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.0"/>
+  <testcase name="filterMessagesByAuthor_caseSensitiveSubstring_showsOnlyMatchingMessages(String, int, String, String, MessageStatus)[1]" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.003"/>
+  <testcase name="addMessage_nullMessageObject_addsNullToMessagesAndThrowsInListModelRefresh(Message)[1]" classname="jwium.lab1.messageboard.test.MessagesManagerTest" time="0.001"/>
 </testsuite>

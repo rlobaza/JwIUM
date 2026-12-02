@@ -1,96 +1,99 @@
 package jwium.lab1.messageboard.test;
-import jwium.lab1.messageboard.model.*;
-import org.junit.jupiter.api.*;
-import static org.junit.jupiter.api.Assertions.*;
-import java.lang.reflect.Field;
 
-/**
+import java.lang.reflect.Field;
+import java.util.stream.Stream;
+import jwium.lab1.messageboard.model.Message;
+import jwium.lab1.messageboard.model.MessageData;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import static org.junit.jupiter.api.Assertions.*;
+
+/*
  * Tests the funcionality of the Message class.
  * 
  * <p>Documentation documented with the help of AI (Model: Gemini).
  * <p>Methods named with the help of AI (Model: Gemini).
  * 
  * @author Rafal Lobaza
- * @version 1.0
+ * @version 2.0
  */
-public class MessageTest {
-    
-    // toString()
-    @Test
-    void toString_validContentAndAuthor_formatsTimestampAuthorAndContent() {
-        Message message = new Message("Hello world!", "user");
+class MessageTest {
 
+    // Verifies toString() formatting across valid and boundary Message configurations (content, author, default constructor, whitespace, special characters, and null values).
+    @ParameterizedTest
+    @MethodSource("toStringCases")
+    void toString_validAndBoundaryCases_formatsExpectedOutput(Message message, String expectedSuffix, String regexPattern, String caseDescription){
         String result = message.toString();
 
-        assertNotNull(result);
-        assertTrue(result.endsWith(" - user: Hello world!"));
-        assertTrue(result.matches("\\d{2}\\.\\d{2}\\.\\d{4} \\d{2}:\\d{2} - user: Hello world!"));
+        assertNotNull(result, "toString() result should not be null for: " + caseDescription);
+        assertTrue(result.endsWith(expectedSuffix), "Unexpected toString() suffix for: " + caseDescription);
+        assertTrue(result.matches(regexPattern), "Unexpected toString() format for: " + caseDescription);
     }
 
-    @Test
-    void toStringOnlyContentUsesDefaultAuthorUnknownUser() {
-        Message message = new Message("This is a message.");
-
-        String result = message.toString();
-
-        assertTrue(result.endsWith(" - unknown_user: This is a message."));
-        assertTrue(result.matches("\\d{2}\\.\\d{2}\\.\\d{4} \\d{2}:\\d{2} - unknown_user: This is a message."));
+    // Provides test cases covering standard messages, default author, default constructor, empty/whitespace strings, special characters, and null fields.
+    // generated with AI (Model: Gemini).
+    private static Stream<Arguments> toStringCases() {
+        return Stream.of(
+                Arguments.of(
+                        new Message("Hello world!", "user"),
+                        " - user: Hello world!",
+                        "\\d{2}\\.\\d{2}\\.\\d{4} \\d{2}:\\d{2} - user: Hello world!",
+                        "valid content and author"
+                ),
+                Arguments.of(
+                        new Message("This is a message."),
+                        " - unknown_user: This is a message.",
+                        "\\d{2}\\.\\d{2}\\.\\d{4} \\d{2}:\\d{2} - unknown_user: This is a message.",
+                        "content only with default author unknown_user"
+                ),
+                Arguments.of(
+                        new Message(),
+                        " - unknown_user: ",
+                        "\\d{2}\\.\\d{2}\\.\\d{4} \\d{2}:\\d{2} - unknown_user: ",
+                        "default constructor with empty content"
+                ),
+                Arguments.of(
+                        new Message("   ", ""),
+                        " - :    ",
+                        ".* - :    ",
+                        "whitespace content and empty author"
+                ),
+                Arguments.of(
+                        new Message("Test: 100% [OK] - finished!", "user_user-1"),
+                        " - user_user-1: Test: 100% [OK] - finished!",
+                        ".* - user_user-1: Test: 100% \\[OK\\] - finished!",
+                        "special characters and punctuation"
+                ),
+                Arguments.of(
+                        new Message(null, null),
+                        " - null: null",
+                        ".* - null: null",
+                        "null content and null author"
+                )
+        );
     }
 
-    @Test
-    void toString_defaultConstructorEmptyContent_formatsWithEmptyContentAndDefaultAuthor() {
-        Message message = new Message();
-
-        String result = message.toString();
-
-        assertTrue(result.endsWith(" - unknown_user: "));
-        assertTrue(result.matches("\\d{2}\\.\\d{2}\\.\\d{4} \\d{2}:\\d{2} - unknown_user: "));
-    }
-
-    @Test
-    void toString_emptyStringsAndWhitespace_preservesExactCharacters() {
-        Message message = new Message("   ", "");
-
-        String result = message.toString();
-
-        assertTrue(result.endsWith(" - :    "));
-    }
-
-    @Test
-    void toString_specialCharactersAndPunctuation_keepsCharactersIntact() {
-        Message message = new Message("Test: 100% [OK] - finished!", "user_user-1");
-
-        String result = message.toString();
-
-        assertTrue(result.endsWith(" - user_user-1: Test: 100% [OK] - finished!"));
-    }
-
-    @Test
-    void toString_nullPostTimeInMessageData_throwsNullPointerException() {
-        Message message = new Message("Is this the content?", "user");
-
+    // Verifies that toString() throws NullPointerException when postTime in MessageData is null.
+    @ParameterizedTest
+    @MethodSource("nullPostTimeMessages")
+    void toString_nullPostTimeInMessageData_throwsNullPointerException(Message message) {
+        // Replaces messageData via reflection so postTime is null before calling toString().
         try {
             Field dataField = Message.class.getDeclaredField("messageData");
             dataField.setAccessible(true);
             MessageData originalData = (MessageData) dataField.get(message);
-            MessageData brokenData = new MessageData(
-                    originalData.content(),
-                    originalData.author(),
-                    null
-            );
+            MessageData brokenData = new MessageData(originalData.content(), originalData.author(), null);
             dataField.set(message, brokenData);
         } catch (NoSuchFieldException | IllegalAccessException e) {
-            fail("Failed to prepare test data via reflection: " + e.getMessage());
+            fail("Failed to set postTime to null via reflection: " + e.getMessage());
         }
 
-        assertThrows(NullPointerException.class, message::toString);
+        assertThrows(NullPointerException.class, message::toString, "Expected toString() to throw NullPointerException when postTime is null");
     }
 
-    @Test
-    void toString_nullAuthorAndContent_doesNotThrowExceptionAndFormatsNullStrings() {
-        Message message = new Message(null, null);
-
-        String result = assertDoesNotThrow(message::toString);
-        assertTrue(result.endsWith(" - null: null"));
+    // Provides a Message instance used to test null postTime handling in toString().
+    private static Stream<Message> nullPostTimeMessages() {
+        return Stream.of(new Message("Is this the content?", "user"));
     }
 }
