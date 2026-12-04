@@ -23,3 +23,5 @@
 hs_err_pid*
 replay_pid*
 /lab1/messageboard/target/
+/lab5/messageboard.web/target/
+/lab5/messageboard.web/nbproject/
