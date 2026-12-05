@@ -1,0 +1,189 @@
+package jwium.lab5.messageboard.web.servlets;
+
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import java.io.IOException;
+import java.io.PrintWriter;
+import jwium.lab5.messageboard.web.exception.WrongIndexException;
+import jwium.lab5.messageboard.web.model.Message;
+import jwium.lab5.messageboard.web.model.MessageStatus;
+import jwium.lab5.messageboard.web.model.MessagesManager;
+
+@WebServlet(urlPatterns = {"", "/MessageService"})
+public class MessageServlet extends HttpServlet {
+
+    private MessagesManager getOrCreateManager(HttpServletRequest request) {
+        HttpSession session = request.getSession();
+        MessagesManager manager = (MessagesManager) session.getAttribute("messagesManager");
+        if (manager == null) {
+            manager = new MessagesManager();
+            session.setAttribute("messagesManager", manager);
+            manager.setDescription("A message board where you can post your own notes, share thoughts, and leave messages for others.");
+        }
+        return manager;
+    }
+
+    private String escapeHtml(String text) {
+        if (text == null) {
+            return "";
+        }
+        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        doGet(request, response);
+    }
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        request.setCharacterEncoding("UTF-8");
+        response.setContentType("text/html; charset=UTF-8");
+
+        MessagesManager manager = getOrCreateManager(request);
+        String statusMessage = null;
+
+        // 1. Zapis nowego opisu tablicy
+        String newDescription = request.getParameter("newDescription");
+        if (newDescription != null) {
+            manager.setDescription(newDescription);
+        }
+        boolean editingDescription = "1".equals(request.getParameter("editDesc"));
+
+        // 2. Dodawanie nowej wiadomości (treść + autor)
+        String action = request.getParameter("action");
+        if ("add".equals(action)) {
+            String content = request.getParameter("content");
+            String author = request.getParameter("author");
+
+            String cleanContent = content == null ? "" : content.trim();
+            String cleanAuthor = (author == null || author.trim().isEmpty())
+                    ? manager.getLastUsedAuthor()
+                    : author.trim();
+
+            if (!cleanContent.isEmpty()) {
+                manager.addMessage(cleanContent, cleanAuthor);
+                manager.setLastUsedAuthor(cleanAuthor);
+            } else {
+                statusMessage = "Message content cannot be empty.";
+            }
+        }
+
+        // 3. Usuwanie konkretnej wiadomości po indeksie
+        String deleteIndexParam = request.getParameter("deleteIndex");
+        if (deleteIndexParam != null) {
+            try {
+                int indexToRemove = Integer.parseInt(deleteIndexParam);
+                manager.removeMessage(indexToRemove);
+            } catch (NumberFormatException ex) {
+                statusMessage = "Invalid message index.";
+            } catch (WrongIndexException ex) {
+                statusMessage = ex.getMessage();
+            }
+        }
+
+        // 4. Filtrowanie po autorze / reset filtra
+        String activeFilter = (String) request.getSession().getAttribute("activeAuthorFilter");
+        if ("filter".equals(action)) {
+            String filterAuthor = request.getParameter("filterAuthor");
+            activeFilter = filterAuthor == null ? "" : filterAuthor.trim();
+            request.getSession().setAttribute("activeAuthorFilter", activeFilter);
+            manager.filterMessagesByAuthor(activeFilter);
+        } else if ("clearFilter".equals(action)) {
+            activeFilter = null;
+            request.getSession().removeAttribute("activeAuthorFilter");
+            manager.stopFilteringMessages();
+        }
+
+        try (PrintWriter out = response.getWriter()) {
+            out.println("<!DOCTYPE html>");
+            out.println("<html>");
+            out.println("<head>");
+            out.println("<meta charset=\"UTF-8\">");
+            out.println("<title>Message Board</title>");
+            out.println("</head>");
+
+            out.println("<body style=\"background-color: #0a192f; color: #ffffff;\">");
+
+            // Nagłówek i opis
+            out.println("<header>");
+            out.println("<h1>Message Board</h1>");
+            out.println("<p>" + escapeHtml(manager.getDescription()) + "</p>");
+
+            if (editingDescription) {
+                out.println("<form action=\"MessageService\" method=\"post\">");
+                out.println("<input type=\"text\" name=\"newDescription\" value=\""
+                        + escapeHtml(manager.getDescription()) + "\" size=\"60\">");
+                out.println("<button type=\"submit\">Save</button>");
+                out.println("<a href=\"MessageService\" style=\"color: #90caf9; margin-left: 8px;\">Cancel</a>");
+                out.println("</form>");
+            } else {
+                out.println("<form action=\"MessageService\" method=\"get\">");
+                out.println("<button type=\"submit\" name=\"editDesc\" value=\"1\">Modify</button>");
+                out.println("</form>");
+            }
+            out.println("</header>");
+            out.println("<hr>");
+
+            if (statusMessage != null) {
+                out.println("<p style=\"color: #ff8a80;\">" + escapeHtml(statusMessage) + "</p>");
+            }
+
+            // Formularz dodawania wiadomości z autorem
+            out.println("<h2>Add Message</h2>");
+            out.println("<form action=\"MessageService\" method=\"post\">");
+            out.println("<input type=\"hidden\" name=\"action\" value=\"add\">");
+            out.println("<label>Author: <input type=\"text\" name=\"author\" value=\""
+                    + escapeHtml(manager.getLastUsedAuthor()) + "\"></label><br><br>");
+            out.println("<label>Message: <input type=\"text\" name=\"content\" size=\"50\" required></label><br><br>");
+            out.println("<button type=\"submit\">Add Message</button>");
+            out.println("</form>");
+            out.println("<hr>");
+
+            // Formularz filtrowania po autorze
+            out.println("<h2>Filter by Author</h2>");
+            out.println("<form action=\"MessageService\" method=\"get\" style=\"display:inline;\">");
+            out.println("<input type=\"hidden\" name=\"action\" value=\"filter\">");
+            out.println("<input type=\"text\" name=\"filterAuthor\" value=\""
+                    + escapeHtml(activeFilter == null ? "" : activeFilter) + "\" placeholder=\"Author name\">");
+            out.println("<button type=\"submit\">Filter</button>");
+            out.println("</form>");
+
+            out.println("<form action=\"MessageService\" method=\"get\" style=\"display:inline; margin-left: 8px;\">");
+            out.println("<input type=\"hidden\" name=\"action\" value=\"clearFilter\">");
+            out.println("<button type=\"submit\">Show All</button>");
+            out.println("</form>");
+            out.println("<hr>");
+
+            // Lista widocznych wiadomości z przyciskiem usuwania
+            out.println("<h2>Messages</h2>");
+            int visibleCount = 0;
+            for (int i = 0; i < manager.getMessages().size(); i++) {
+                Message msg = manager.getMessages().get(i);
+                if (msg.getStatus() == MessageStatus.VISIBLE) {
+                    visibleCount++;
+                    out.println("<div style=\"margin-bottom: 8px;\">");
+                    out.println("<span>" + escapeHtml(msg.toString()) + "</span> ");
+                    out.println("<form action=\"MessageService\" method=\"post\" style=\"display:inline;\">");
+                    out.println("<input type=\"hidden\" name=\"deleteIndex\" value=\"" + i + "\">");
+                    out.println("<button type=\"submit\">Delete</button>");
+                    out.println("</form>");
+                    out.println("</div>");
+                }
+            }
+            if (visibleCount == 0) {
+                out.println("<p>No messages to display.</p>");
+            }
+            out.println("<hr>");
+
+            out.println("</body>");
+            out.println("</html>");
+        }
+    }
+}
