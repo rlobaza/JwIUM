@@ -34,30 +34,28 @@ public class MessageServlet extends HttpServlet {
         return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
     }
 
+    // Made with the help of AI (Model: Gemini).
     @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         doGet(request, response);
     }
 
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         request.setCharacterEncoding("UTF-8");
         response.setContentType("text/html; charset=UTF-8");
+        String action = request.getParameter("action");
 
         MessagesManager manager = getOrCreateManager(request);
         String statusMessage = null;
 
-        // 1. Zapis nowego opisu tablicy
+        // 1. Save new message board's description
         String newDescription = request.getParameter("newDescription");
         if (newDescription != null) {
             manager.setDescription(newDescription);
         }
-        boolean editingDescription = "1".equals(request.getParameter("editDesc"));
 
-        // 2. Dodawanie nowej wiadomości (treść + autor)
-        String action = request.getParameter("action");
+        // 2. Add new message
         if ("add".equals(action)) {
             String content = request.getParameter("content");
             String author = request.getParameter("author");
@@ -75,7 +73,8 @@ public class MessageServlet extends HttpServlet {
             }
         }
 
-        // 3. Usuwanie konkretnej wiadomości po indeksie
+        // 3. Delete message by index
+        // Made with the help of AI (Model: Gemini).
         String deleteIndexParam = request.getParameter("deleteIndex");
         if (deleteIndexParam != null) {
             try {
@@ -88,7 +87,7 @@ public class MessageServlet extends HttpServlet {
             }
         }
 
-        // 4. Filtrowanie po autorze / reset filtra
+        // 4. Filter / stop filtering messages
         String activeFilter = (String) request.getSession().getAttribute("activeAuthorFilter");
         if ("filter".equals(action)) {
             String filterAuthor = request.getParameter("filterAuthor");
@@ -111,21 +110,22 @@ public class MessageServlet extends HttpServlet {
 
             out.println("<body style=\"background-color: #0a192f; color: #ffffff;\">");
 
-            // Nagłówek i opis
+            // Header + description
             out.println("<header>");
             out.println("<h1>Message Board</h1>");
             out.println("<p>" + escapeHtml(manager.getDescription()) + "</p>");
-
+            
+            // Modify description
+            boolean editingDescription = "true".equals(request.getParameter("editDesc"));
             if (editingDescription) {
                 out.println("<form action=\"MessageService\" method=\"post\">");
-                out.println("<input type=\"text\" name=\"newDescription\" value=\""
-                        + escapeHtml(manager.getDescription()) + "\" size=\"60\">");
+                out.println("<input type=\"text\" name=\"newDescription\" value=\"" + escapeHtml(manager.getDescription()) + "\" size=\"60\">");
                 out.println("<button type=\"submit\">Save</button>");
                 out.println("<a href=\"MessageService\" style=\"color: #90caf9; margin-left: 8px;\">Cancel</a>");
                 out.println("</form>");
             } else {
                 out.println("<form action=\"MessageService\" method=\"get\">");
-                out.println("<button type=\"submit\" name=\"editDesc\" value=\"1\">Modify</button>");
+                out.println("<button type=\"submit\" name=\"editDesc\" value=\"true\">Modify</button>");
                 out.println("</form>");
             }
             out.println("</header>");
@@ -135,23 +135,22 @@ public class MessageServlet extends HttpServlet {
                 out.println("<p style=\"color: #ff8a80;\">" + escapeHtml(statusMessage) + "</p>");
             }
 
-            // Formularz dodawania wiadomości z autorem
+            // Add message form
             out.println("<h2>Add Message</h2>");
             out.println("<form action=\"MessageService\" method=\"post\">");
             out.println("<input type=\"hidden\" name=\"action\" value=\"add\">");
-            out.println("<label>Author: <input type=\"text\" name=\"author\" value=\""
-                    + escapeHtml(manager.getLastUsedAuthor()) + "\"></label><br><br>");
+            out.println("<label>Author: <input type=\"text\" name=\"author\" value=\"" + escapeHtml(manager.getLastUsedAuthor()) + "\"></label><br><br>");
             out.println("<label>Message: <input type=\"text\" name=\"content\" size=\"50\" required></label><br><br>");
             out.println("<button type=\"submit\">Add Message</button>");
             out.println("</form>");
             out.println("<hr>");
 
-            // Formularz filtrowania po autorze
+            // filter message form
+            // MAde with the help of AI (Model: Gemini).
             out.println("<h2>Filter by Author</h2>");
             out.println("<form action=\"MessageService\" method=\"get\" style=\"display:inline;\">");
             out.println("<input type=\"hidden\" name=\"action\" value=\"filter\">");
-            out.println("<input type=\"text\" name=\"filterAuthor\" value=\""
-                    + escapeHtml(activeFilter == null ? "" : activeFilter) + "\" placeholder=\"Author name\">");
+            out.println("<input type=\"text\" name=\"filterAuthor\" value=\"" + escapeHtml(activeFilter == null ? "" : activeFilter) + "\" placeholder=\"Author name\">");
             out.println("<button type=\"submit\">Filter</button>");
             out.println("</form>");
 
@@ -159,9 +158,14 @@ public class MessageServlet extends HttpServlet {
             out.println("<input type=\"hidden\" name=\"action\" value=\"clearFilter\">");
             out.println("<button type=\"submit\">Show All</button>");
             out.println("</form>");
+            
+            out.println("<form action=\"AuthorsService\" method=\"get\" style=\"display:inline; margin-left: 8px;\">");
+            out.println("<button type=\"submit\">List Authors</button>");
+            out.println("</form>");
             out.println("<hr>");
 
-            // Lista widocznych wiadomości z przyciskiem usuwania
+            // All messages with delete option
+            // MAde with the help of AI (Model: Gemini).
             out.println("<h2>Messages</h2>");
             int visibleCount = 0;
             for (int i = 0; i < manager.getMessages().size(); i++) {
