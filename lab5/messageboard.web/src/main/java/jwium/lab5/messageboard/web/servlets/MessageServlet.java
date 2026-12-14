@@ -12,6 +12,10 @@ import jwium.lab5.messageboard.web.exception.WrongIndexException;
 import jwium.lab5.messageboard.web.model.Message;
 import jwium.lab5.messageboard.web.model.MessageStatus;
 import jwium.lab5.messageboard.web.model.MessagesManager;
+import jakarta.servlet.http.Cookie;
+import java.net.URLEncoder;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 
 @WebServlet(urlPatterns = {"", "/MessageService"})
 public class MessageServlet extends HttpServlet {
@@ -48,6 +52,23 @@ public class MessageServlet extends HttpServlet {
 
         MessagesManager manager = getOrCreateManager(request);
         String statusMessage = null;
+        
+        // Read lastAuthor Cookie
+        String cookieAuthor = null;
+        Cookie[] cookies = request.getCookies();
+        
+        if (cookies != null) {
+            for (Cookie cookie : cookies) {
+                if ("lastAuthor".equals(cookie.getName())) {
+                    cookieAuthor = URLDecoder.decode(cookie.getValue(), StandardCharsets.UTF_8);
+                    break;
+                }
+            }
+        }
+        
+        if (cookieAuthor != null && !cookieAuthor.isEmpty()) {
+            manager.setLastUsedAuthor(cookieAuthor);
+        }
 
         // 1. Save new message board's description
         String newDescription = request.getParameter("newDescription");
@@ -61,13 +82,23 @@ public class MessageServlet extends HttpServlet {
             String author = request.getParameter("author");
 
             String cleanContent = content == null ? "" : content.trim();
-            String cleanAuthor = (author == null || author.trim().isEmpty())
-                    ? manager.getLastUsedAuthor()
-                    : author.trim();
+            String cleanAuthor = (author == null || author.trim().isEmpty()) ? manager.getLastUsedAuthor() : author.trim();
 
             if (!cleanContent.isEmpty()) {
                 manager.addMessage(cleanContent, cleanAuthor);
-                manager.setLastUsedAuthor(cleanAuthor);
+                if (cleanAuthor != null && !cleanAuthor.isEmpty()) {
+                    manager.setLastUsedAuthor(cleanAuthor);
+                    
+                    // Write lastAuthor Cookie
+                    if(!cleanAuthor.equals("unknown_user")){
+                        Cookie lastAuthorCookie = new Cookie("lastAuthor", URLEncoder.encode(cleanAuthor, StandardCharsets.UTF_8));
+                        lastAuthorCookie.setMaxAge(7 * 24 * 60 * 60); // 7 dni
+                        lastAuthorCookie.setHttpOnly(true);
+                        String ctxPath = request.getContextPath();
+                        lastAuthorCookie.setPath((ctxPath == null || ctxPath.isEmpty()) ? "/" : ctxPath);
+                        response.addCookie(lastAuthorCookie);
+                    }
+                }
             } else {
                 statusMessage = "Message content cannot be empty.";
             }
@@ -146,7 +177,7 @@ public class MessageServlet extends HttpServlet {
             out.println("<hr>");
 
             // filter message form
-            // MAde with the help of AI (Model: Gemini).
+            // Made with the help of AI (Model: Gemini).
             out.println("<h2>Filter by Author</h2>");
             out.println("<form action=\"MessageService\" method=\"get\" style=\"display:inline;\">");
             out.println("<input type=\"hidden\" name=\"action\" value=\"filter\">");
@@ -165,7 +196,7 @@ public class MessageServlet extends HttpServlet {
             out.println("<hr>");
 
             // All messages with delete option
-            // MAde with the help of AI (Model: Gemini).
+            // Made with the help of AI (Model: Gemini).
             out.println("<h2>Messages</h2>");
             int visibleCount = 0;
             for (int i = 0; i < manager.getMessages().size(); i++) {

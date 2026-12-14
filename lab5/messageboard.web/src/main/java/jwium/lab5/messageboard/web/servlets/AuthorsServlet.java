@@ -16,29 +16,30 @@ import java.util.List;
 public class AuthorsServlet extends HttpServlet {
     
     private String escapeHtml(String text) {
-            if (text == null) {
-                return "";
-            }
-            return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
+        if (text == null) {
+            return "";
         }
+        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
+    }
 
-        // Made with the help of AI (Model: Gemini).
-        @Override
-        protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-            doGet(request, response);
-        }
+    // Made with the help of AI (Model: Gemini).
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        doGet(request, response);
+    }
         
-        private MessagesManager getOrCreateManager(HttpServletRequest request) {
-            HttpSession session = request.getSession();
-            MessagesManager manager = (MessagesManager) session.getAttribute("messagesManager");
-            if (manager == null) {
-                manager = new MessagesManager();
-                session.setAttribute("messagesManager", manager);
-                manager.setDescription("A message board where you can post your own notes, share thoughts, and leave messages for others.");
-            }
-            return manager;
+    private MessagesManager getOrCreateManager(HttpServletRequest request) {
+        HttpSession session = request.getSession();
+        MessagesManager manager = (MessagesManager) session.getAttribute("messagesManager");
+        if (manager == null) {
+            manager = new MessagesManager();
+            session.setAttribute("messagesManager", manager);
+            manager.setDescription("A message board where you can post your own notes, share thoughts, and leave messages for others.");
         }
+        return manager;
+    }
 
+    @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         response.setContentType("text/html;charset=UTF-8");
         
