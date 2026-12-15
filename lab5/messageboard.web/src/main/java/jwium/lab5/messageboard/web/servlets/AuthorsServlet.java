@@ -12,9 +12,24 @@ import jwium.lab5.messageboard.web.model.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Web servlet displaying a list of unique message authors stored in the
+ * session-scoped {@link MessagesManager}.
+ *
+ * <p>Documentation documented with the help of AI (Model: Gemini).
+ *
+ * @author Rafal Lobaza
+ * @version 1.0
+ */
 @WebServlet(name = "AuthorsServlet", urlPatterns = {"/AuthorsService"})
 public class AuthorsServlet extends HttpServlet {
     
+    /**
+     * Escapes special HTML characters in a string to prevent HTML injection and broken markup.
+     *
+     * @param text the raw text to escape
+     * @return the HTML-escaped string, or an empty string if {@code text} is {@code null}
+     */
     private String escapeHtml(String text) {
         if (text == null) {
             return "";
@@ -22,12 +37,26 @@ public class AuthorsServlet extends HttpServlet {
         return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
     }
 
+    /**
+     * Delegates HTTP POST requests to {@link #doGet(HttpServletRequest, HttpServletResponse)}.
+     *
+     * @param request the HTTP request
+     * @param response the HTTP response
+     * @throws ServletException if a servlet error occurs
+     * @throws IOException if an input or output error occurs
+     */
     // Made with the help of AI (Model: Gemini).
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         doGet(request, response);
     }
-        
+    
+    /**
+     * Retrieves the session-scoped {@link MessagesManager} or creates a new one if absent.
+     *
+     * @param request the HTTP request containing the current session
+     * @return the active {@link MessagesManager} instance for the session
+     */
     private MessagesManager getOrCreateManager(HttpServletRequest request) {
         HttpSession session = request.getSession();
         MessagesManager manager = (MessagesManager) session.getAttribute("messagesManager");
@@ -39,6 +68,14 @@ public class AuthorsServlet extends HttpServlet {
         return manager;
     }
 
+    /**
+     * Renders an HTML page listing unique authors extracted from messages in the session manager.
+     *
+     * @param request the HTTP request
+     * @param response the HTTP response
+     * @throws ServletException if a servlet error occurs
+     * @throws IOException if an input or output error occurs
+     */
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         response.setContentType("text/html;charset=UTF-8");
@@ -58,6 +95,7 @@ public class AuthorsServlet extends HttpServlet {
             out.println("<h1>Authors</h1>");
             out.println("<hr>");
             
+            // Collect unique authors from existing messages
             List<String> authors = new ArrayList<>();
             
             for(int i = 0; i < manager.getMessages().size(); i++){
@@ -84,6 +122,7 @@ public class AuthorsServlet extends HttpServlet {
             
             out.println("<hr>");
             
+            // Return navigation link to the main message board
             out.println("<form action=\"MessageService\" method=\"get\" style=\"display:inline; margin-left: 8px;\">");
             out.println("<a href=\"MessageService\" style=\"color: #90caf9; margin-left: 8px;\">Return</a>");
             out.println("</form>");
