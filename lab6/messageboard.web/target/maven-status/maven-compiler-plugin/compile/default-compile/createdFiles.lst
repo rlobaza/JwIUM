@@ -1,0 +1,15 @@
+jwium\lab5\messageboard\web\model\MessagesManager.class
+jwium\lab6\messageboard\web\entities\MessageEntity.class
+jwium\lab6\messageboard\web\entities\AuthorEntity.class
+jwium\lab5\messageboard\web\JakartaRestConfiguration.class
+jwium\lab5\messageboard\web\servlets\package-info.class
+jwium\lab6\messageboard\web\servlets\MessageServlet.class
+jwium\lab6\messageboard\web\servlets\AuthorsServlet.class
+jwium\lab5\messageboard\web\model\MessageStatus.class
+jwium\lab6\messageboard\web\persistence\JpaBoardDao.class
+jwium\lab5\messageboard\web\resources\JakartaEE11Resource.class
+jwium\lab5\messageboard\web\exception\WrongIndexException.class
+jwium\lab5\messageboard\web\model\MessageData.class
+jwium\lab5\messageboard\web\model\Message.class
+jwium\lab5\messageboard\web\exception\package-info.class
+jwium\lab5\messageboard\web\model\package-info.class

@@ -1,0 +1,15 @@
+C:\Users\Rafal\Documents\NetBeansProjects\JwIUM\lab6\messageboard.web\src\main\java\jwium\lab5\messageboard\web\exception\package-info.java
+C:\Users\Rafal\Documents\NetBeansProjects\JwIUM\lab6\messageboard.web\src\main\java\jwium\lab5\messageboard\web\exception\WrongIndexException.java
+C:\Users\Rafal\Documents\NetBeansProjects\JwIUM\lab6\messageboard.web\src\main\java\jwium\lab5\messageboard\web\JakartaRestConfiguration.java
+C:\Users\Rafal\Documents\NetBeansProjects\JwIUM\lab6\messageboard.web\src\main\java\jwium\lab5\messageboard\web\model\Message.java
+C:\Users\Rafal\Documents\NetBeansProjects\JwIUM\lab6\messageboard.web\src\main\java\jwium\lab5\messageboard\web\model\MessageData.java
+C:\Users\Rafal\Documents\NetBeansProjects\JwIUM\lab6\messageboard.web\src\main\java\jwium\lab5\messageboard\web\model\MessagesManager.java
+C:\Users\Rafal\Documents\NetBeansProjects\JwIUM\lab6\messageboard.web\src\main\java\jwium\lab5\messageboard\web\model\MessageStatus.java
+C:\Users\Rafal\Documents\NetBeansProjects\JwIUM\lab6\messageboard.web\src\main\java\jwium\lab5\messageboard\web\model\package-info.java
+C:\Users\Rafal\Documents\NetBeansProjects\JwIUM\lab6\messageboard.web\src\main\java\jwium\lab5\messageboard\web\resources\JakartaEE11Resource.java
+C:\Users\Rafal\Documents\NetBeansProjects\JwIUM\lab6\messageboard.web\src\main\java\jwium\lab5\messageboard\web\servlets\AuthorsServlet.java
+C:\Users\Rafal\Documents\NetBeansProjects\JwIUM\lab6\messageboard.web\src\main\java\jwium\lab5\messageboard\web\servlets\MessageServlet.java
+C:\Users\Rafal\Documents\NetBeansProjects\JwIUM\lab6\messageboard.web\src\main\java\jwium\lab5\messageboard\web\servlets\package-info.java
+C:\Users\Rafal\Documents\NetBeansProjects\JwIUM\lab6\messageboard.web\src\main\java\jwium\lab6\messageboard\web\entities\AuthorEntity.java
+C:\Users\Rafal\Documents\NetBeansProjects\JwIUM\lab6\messageboard.web\src\main\java\jwium\lab6\messageboard\web\entities\MessageEntity.java
+C:\Users\Rafal\Documents\NetBeansProjects\JwIUM\lab6\messageboard.web\src\main\java\jwium\lab6\messageboard\web\persistence\JpaBoardDao.java
