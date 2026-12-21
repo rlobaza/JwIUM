@@ -20,10 +20,9 @@
             <scope>provided</scope>
         </dependency>
         <dependency>
-            <groupId>org.apache.derby</groupId>
-            <artifactId>derbyclient</artifactId>
+            <groupId>org.apache.derbyclient</groupId>
+            <artifactId>derby-client</artifactId>
             <version>10.14.2.0</version>
-            <scope>runtime</scope>
         </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>

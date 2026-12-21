@@ -2,22 +2,22 @@ package jwium.lab6.messageboard.web.persistence;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.Persistence;
-import jakarta.transaction.UserTransaction;
 import java.util.List;
-import javax.naming.InitialContext;
 import jwium.lab6.messageboard.web.entities.AuthorEntity;
 import jwium.lab6.messageboard.web.entities.MessageEntity;
 
 /**
- * JPA helper for reading, persisting, and deleting authors and messages using JTA.
+ * JPA helper for reading, persisting, and deleting authors and messages
+ * using resource-local EntityManager transactions.
  *
  * @author Rafal Lobaza
- * @version 1.1
+ * @version 1.3
  */
 public class JpaBoardDao {
 
-    private static final String PU_NAME = "my_persistence_unit";
+    private static final String PU_NAME = "messageboard_local_pu";
     private static EntityManagerFactory emf;
 
     private static synchronized EntityManagerFactory getEmf() {
@@ -25,14 +25,6 @@ public class JpaBoardDao {
             emf = Persistence.createEntityManagerFactory(PU_NAME);
         }
         return emf;
-    }
-
-    private UserTransaction getUserTransaction() {
-        try {
-            return (UserTransaction) new InitialContext().lookup("java:comp/UserTransaction");
-        } catch (Exception e) {
-            throw new IllegalStateException("Cannot lookup UserTransaction", e);
-        }
     }
 
     private AuthorEntity findOrCreateAuthor(EntityManager em, String name) {
@@ -52,65 +44,51 @@ public class JpaBoardDao {
     }
 
     public void addMessage(String content, String authorName) {
-        UserTransaction ut = getUserTransaction();
-        boolean started = false;
-        EntityManager em = null;
+        EntityManager em = getEmf().createEntityManager();
+        EntityTransaction tx = em.getTransaction();
         try {
-            ut.begin();
-            started = true;
-            em = getEmf().createEntityManager();
-            em.joinTransaction();
+            tx.begin();
 
             AuthorEntity author = findOrCreateAuthor(em, authorName);
             MessageEntity message = new MessageEntity(content, author);
             em.persist(message);
 
-            ut.commit();
-            started = false;
-        } catch (Exception e) {
-            if (started) {
+            tx.commit();
+        } catch (RuntimeException e) {
+            if (tx.isActive()) {
                 try {
-                    ut.rollback();
-                } catch (Exception ignored) {
+                    tx.rollback();
+                } catch (RuntimeException ignored) {
                 }
             }
             throw new IllegalStateException("Failed to persist message", e);
         } finally {
-            if (em != null) {
-                em.close();
-            }
+            em.close();
         }
     }
 
     public void deleteMessage(long id) {
-        UserTransaction ut = getUserTransaction();
-        boolean started = false;
-        EntityManager em = null;
+        EntityManager em = getEmf().createEntityManager();
+        EntityTransaction tx = em.getTransaction();
         try {
-            ut.begin();
-            started = true;
-            em = getEmf().createEntityManager();
-            em.joinTransaction();
+            tx.begin();
 
             MessageEntity message = em.find(MessageEntity.class, id);
             if (message != null) {
                 em.remove(message);
             }
 
-            ut.commit();
-            started = false;
-        } catch (Exception e) {
-            if (started) {
+            tx.commit();
+        } catch (RuntimeException e) {
+            if (tx.isActive()) {
                 try {
-                    ut.rollback();
-                } catch (Exception ignored) {
+                    tx.rollback();
+                } catch (RuntimeException ignored) {
                 }
             }
             throw new IllegalStateException("Failed to delete message " + id, e);
         } finally {
-            if (em != null) {
-                em.close();
-            }
+            em.close();
         }
     }
 
